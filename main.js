@@ -208,10 +208,10 @@ ipcMain.handle('getStockOverviewData', async () => { // Assurez-vous que cette f
 
 
 // Gestionnaires de produits
-ipcMain.handle('products:getAll', async (event, categoryFilter) => {
+ipcMain.handle('products:getAll', async (event, searchTerm, categoryFilter) => {
     console.log(`[Main Process] Récupération de tous les produits (filtre: ${categoryFilter || 'aucun'}).`);
     try {
-        const result = await db.getProducts(categoryFilter);
+        const result = await db.getProducts(searchTerm, categoryFilter);
         return result;
     } catch (error) {
         console.error(`[Main Process] Erreur lors de la récupération des produits: ${error.message}`);

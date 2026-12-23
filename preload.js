@@ -42,9 +42,9 @@ try {
         },
 
         // Product management functions (harmonisation des noms)
-        getProducts: (categoryFilter) => { 
+        getProducts: (searchTerm, categoryFilter) => {
             console.log("[Preload Process] Calling ipcRenderer.invoke('products:getAll')");
-            return ipcRenderer.invoke('products:getAll', categoryFilter); 
+            return ipcRenderer.invoke('products:getAll', searchTerm, categoryFilter);
         },
         getProductById: (id) => {
             console.log("[Preload Process] Calling ipcRenderer.invoke('products:getById')");
@@ -66,6 +66,7 @@ try {
             console.log("[Preload Process] Calling ipcRenderer.invoke('products:getCategories')");
             return ipcRenderer.invoke('products:getCategories');
         },
+        getAvailableCategories: () => ipcRenderer.invoke('products:getCategories'),
 
         // Supplier management functions (harmonisation des noms)
         getSuppliers: () => { 

@@ -133,8 +133,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (typeof window.electronAPI.getAvailableCategories === 'function') {
                 try {
                     const result = await window.electronAPI.getAvailableCategories();
-                    if (result.success && result.data && result.data.length > 0) {
-                        result.data.forEach(category => {
+                    if (result.success && result.categories && result.categories.length > 0) {
+                        result.categories.forEach(category => {
                             const option = document.createElement('option');
                             option.value = category.idCategory;
                             option.textContent = category.name;
@@ -154,8 +154,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (typeof window.electronAPI.getSuppliers === 'function') {
                 try {
                     const result = await window.electronAPI.getSuppliers();
-                    if (result.success && result.data && result.data.length > 0) {
-                        result.data.forEach(supplier => {
+                    if (result.success && result.suppliers && result.suppliers.length > 0) {
+                        result.suppliers.forEach(supplier => {
                             const option = document.createElement('option');
                             option.value = supplier.idFournisseur;
                             option.textContent = supplier.nom;

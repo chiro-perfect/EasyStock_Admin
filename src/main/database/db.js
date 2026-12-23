@@ -303,27 +303,32 @@ async function updateUser(userData) {
 }
 
 /**
- * Récupère tous les produits avec une option de filtrage par catégorie.
- * @param {string} categoryFilter - La catégorie sur laquelle filtrer. Si vide ou 'all', tous les produits sont retournés.
+ * Récupère les produits avec filtres facultatifs par nom et catégorie.
+ * @param {string} searchTerm - Texte recherché dans le nom du produit.
+ * @param {string} categoryFilter - Identifiant de catégorie, ou 'all'.
  * @returns {Promise<object>} Un objet contenant un booléen de succès et un tableau de produits.
  */
-async function getProducts(categoryFilter) {
+async function getProducts(searchTerm = '', categoryFilter = 'all') {
     try {
-        // CORRECTION: Utiliser les noms de colonnes 'nom' et 'quantite' de la table 'produit'
-        // et 'name' pour la table 'category'
         let sql = `
-            SELECT p.idProduit, p.nom, p.quantite, p.prix, c.name AS categorie, p.created_at 
+            SELECT p.idProduit, p.nom, p.quantite, p.prix, c.name AS categoryName, p.created_at
             FROM produit p
             LEFT JOIN category c ON p.idCategory = c.idCategory
         `;
         let params = [];
+        const filters = [];
+        if (searchTerm && searchTerm.trim()) {
+            filters.push('p.nom LIKE ?');
+            params.push(`%${searchTerm.trim()}%`);
+        }
         if (categoryFilter && categoryFilter !== 'all') {
-            sql += ' WHERE c.name = ?';
+            filters.push('p.idCategory = ?');
             params.push(categoryFilter);
         }
+        if (filters.length) sql += ` WHERE ${filters.join(' AND ')}`;
         sql += ' ORDER BY p.created_at DESC'; 
         const products = await query(sql, params);
-        return { success: true, products: products };
+        return { success: true, data: products, products: products };
     } catch (error) {
         console.error(`[Database] Erreur lors de la récupération des produits: ${error.message}`);
         return { success: false, error: error.message };
@@ -340,12 +345,13 @@ async function getProductById(id) {
         // CORRECTION: Utiliser les noms de colonnes 'nom' et 'quantite' de la table 'produit'
         // et 'name' pour la table 'category'
         const [product] = await query(`
-            SELECT p.idProduit, p.nom, p.quantite, p.prix, c.name AS categorie, p.idFournisseur 
+            SELECT p.idProduit, p.nom, p.quantite, p.prix, p.idCategory,
+                   c.name AS categoryName, p.idFournisseur, p.created_at
             FROM produit p
             LEFT JOIN category c ON p.idCategory = c.idCategory
             WHERE p.idProduit = ?
         `, [id]);
-        return { success: product ? true : false, product: product };
+        return { success: product ? true : false, data: product, product: product };
     } catch (error) {
         console.error(`[Database] Erreur lors de la récupération du produit par ID: ${error.message}`);
         return { success: false, error: error.message };
@@ -410,10 +416,8 @@ async function deleteProduct(id) {
  */
 async function getAvailableCategories() {
     try {
-        // CORRECTION: Récupérer les catégories depuis la table 'category'
-        const rows = await query('SELECT DISTINCT name FROM category ORDER BY name ASC');
-        const categories = rows.map(row => row.name);
-        return { success: true, categories: categories };
+        const categories = await query('SELECT idCategory, name FROM category ORDER BY name ASC');
+        return { success: true, data: categories, categories: categories };
     } catch (error) {
         console.error(`[Database] Erreur lors de la récupération des catégories: ${error.message}`);
         return { success: false, error: error.message };
@@ -428,7 +432,7 @@ async function getSuppliers() {
     try {
         // CORRECTION: Utiliser le nom de colonne 'nom' de la table 'fournisseur'
         const suppliers = await query('SELECT idFournisseur, nom, contact, adresse, created_at FROM fournisseur ORDER BY created_at DESC');
-        return { success: true, suppliers: suppliers };
+        return { success: true, data: suppliers, suppliers: suppliers };
     } catch (error) {
         console.error(`[Database] Erreur lors de la récupération des fournisseurs: ${error.message}`);
         return { success: false, error: error.message };
@@ -444,7 +448,7 @@ async function getSupplierById(id) {
     try {
         // CORRECTION: Utiliser le nom de colonne 'nom' de la table 'fournisseur'
         const [supplier] = await query('SELECT idFournisseur, nom, contact, adresse FROM fournisseur WHERE idFournisseur = ?', [id]);
-        return { success: supplier ? true : false, supplier: supplier };
+        return { success: supplier ? true : false, data: supplier, supplier: supplier };
     } catch (error) {
         console.error(`[Database] Erreur lors de la récupération du fournisseur par ID: ${error.message}`);
         return { success: false, error: error.message };

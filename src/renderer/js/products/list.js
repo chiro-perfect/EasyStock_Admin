@@ -157,10 +157,10 @@ async function loadProducts(searchTerm = '', categoryFilter = 'all') {
         try {
             const result = await window.electronAPI.getProducts(searchTerm, categoryFilter);
 
-            if (result.success && result.data) {
+            if (result.success && result.products) {
                 productsTableBody.innerHTML = ''; // Clear loading message
-                if (result.data.length > 0) {
-                    result.data.forEach(product => {
+                if (result.products.length > 0) {
+                    result.products.forEach(product => {
                         const row = productsTableBody.insertRow();
                         row.insertCell(0).textContent = product.idProduit;
                         row.insertCell(1).textContent = product.nom;
@@ -218,9 +218,9 @@ async function loadCategoriesForFilter() {
     if (window.electronAPI && typeof window.electronAPI.getAvailableCategories === 'function') {
         try {
             const result = await window.electronAPI.getAvailableCategories();
-            if (result.success && result.data && result.data.length > 0) {
+            if (result.success && result.categories && result.categories.length > 0) {
                 productCategoryFilter.innerHTML = '<option value="all">Toutes les catégories</option>';
-                result.data.forEach(category => {
+                result.categories.forEach(category => {
                     const option = document.createElement('option');
                     option.value = category.idCategory; 
                     option.textContent = category.name; 
